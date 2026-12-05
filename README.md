@@ -90,14 +90,22 @@ When a client is already using Pi-hole for DNS, http://pi.hole/admin/ also works
 
 
 sudo pihole-FTL --config <key.name> <value>
-For example, sudo pihole-FTL --config dns.dnssec true. See the FTL configuration reference.
+For example:
+
+
+sudo pihole-FTL --config dns.dnssec true
+See the FTL configuration reference.
 
 <p> <img src="https://i.imgur.com/9nxbgkv.png" height="80%" width="80%" alt="Pi-hole installer completion screen, with the admin URL and password"> </p>
 Set (or change) the web interface password. In Pi-hole v6 the command is:
 
 
 pihole setpassword
-It prompts for a new password and a confirmation. To set a password in one line, put it in single quotes: pihole setpassword 'your-password'. A blank entry at the prompt removes the password, which is not recommended on a network you do not fully trust.
+It prompts for a new password and a confirmation. To set a password in one line, put it in single quotes:
+
+
+pihole setpassword 'your-password'
+A blank entry at the prompt removes the password, which is not recommended on a network you do not fully trust.
 
 Note: older guides and the screenshot below show the v5 command pihole -a -p. That option was removed in v6.
 
@@ -327,8 +335,10 @@ Enable IPv4 and IPv6 forwarding, then advertise your LAN subnet. Replace <your-L
 echo -e 'net.ipv4.ip_forward = 1\nnet.ipv6.conf.all.forwarding = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf && sudo sysctl -p /etc/sysctl.d/99-tailscale.conf && sudo tailscale set --advertise-routes=<your-LAN-subnet>/24
 The route is advertised but not used until you approve it. In the Tailscale admin console, open Machines, select the Pi, and approve the subnet route.
 
-On each client that should use that route, enable Use Tailscale subnets (the wording in the Tailscale app on macOS and iOS). On Linux, the equivalent is accepting advertised routes, for example sudo tailscale set --accept-routes.
+On each client that should use that route, enable Use Tailscale subnets (the wording in the Tailscale app on macOS and iOS). On Linux, the equivalent is accepting advertised routes, for example:
 
+
+sudo tailscale set --accept-routes
 <!-- screenshot: Tailscale admin console, subnet route on the Pi approved -->
 Do not advertise your LAN to a tailnet that includes people or devices you would not already allow on your home network.
 
@@ -350,11 +360,18 @@ You can also disable it under Settings > All Settings > Network Time Sync (switc
 
 <!-- screenshot: timedatectl showing a synchronized clock, and the FTL NTP warning in the Pi-hole diagnosis log -->
 Common checks
-pihole status should show the blocking and DNS services as active.
+Run the following; it should show the blocking and DNS services as active.
+
+
+pihole status
 If the admin page does not load, confirm you are using http://<pi-ip>/admin/ (or HTTPS on port 443), not the bare IP with no path.
+
 If clients have no DNS after enabling Unbound, confirm Unbound is running, Pi-hole's only upstream is 127.0.0.1#5335, and the unbound-resolvconf workaround above has been applied.
+
 If ads are blocked on the LAN but not on a phone away from home, confirm the phone is connected to Tailscale, the tailnet nameserver is <pi-tailscale-ip>, and Override DNS is on.
+
 If a tailnet device cannot reach a LAN host that is not running Tailscale, confirm the subnet route is approved and that client has Use Tailscale subnets enabled.
+
 What I learned
 A basic Pi-hole install is only the first step. The resolver you place behind it matters just as much as the block lists in front of it.
 Running Unbound on the same Pi means those lookups no longer go to a public DNS provider. The first query for a new TLD can be slower; after that, caching on both Unbound and Pi-hole makes it feel local.
